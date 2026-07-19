@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Swamp Gym 🧅🤼‍♀️</title>
+<meta name="theme-color" content="#6BA84F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Swamp Gym">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%85%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root{
+    --green:#6BA84F; --green-dark:#47762F; --green-light:#E4F0D8;
+    --red:#D64933; --red-dark:#B03322; --red-light:#FBE3DE;
+    --gold:#F2B33D; --gold-light:#FCF0D4;
+    --mud:#8B6F47; --mud-light:#F0E6D2;
+    --cream:#FBF6E9; --ink:#3A3325; --ink-soft:#8A7E66;
+    --white:#FFFFFF;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:"Quicksand","Trebuchet MS","Segoe UI",Verdana,sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, #E4F0D8 0, transparent 30%),
+      radial-gradient(circle at 90% 20%, #FCF0D4 0, transparent 30%),
+      radial-gradient(circle at 80% 90%, #FBE3DE 0, transparent 32%),
+      var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom:70px;
+  }
+  .wrap{max-width:560px; margin:0 auto; padding:18px 16px 40px;}
+
+  /* ---------- header ---------- */
+  header{text-align:center; padding:14px 0 10px;}
+  .logo{
+    font-size:1.85rem; font-weight:800; letter-spacing:1px;
+    background:linear-gradient(90deg,var(--green-dark) 0%, var(--green) 45%, var(--red) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-transform:uppercase;
+  }
+  .tagline{color:var(--ink-soft); font-weight:700; margin-top:4px; font-size:.9rem;}
+
+  /* ---------- streak banner ---------- */
+  .streak-banner{display:flex; justify-content:center; gap:14px; margin:14px 0 6px;}
+  .streak-chip{
+    background:var(--white); border:3px solid var(--gold);
+    border-radius:20px; padding:10px 18px; text-align:center;
+    box-shadow:0 4px 0 rgba(242,179,61,.45);
+    min-width:110px;
+  }
+  .streak-chip .num{font-size:1.7rem; font-weight:800; color:var(--red);}
+  .streak-chip .lab{font-size:.72rem; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.6px;}
+
+  .week-dots{display:flex; justify-content:center; gap:8px; margin:12px 0 4px;}
+  .wd{
+    width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:.7rem; font-weight:800; color:var(--ink-soft);
+    background:var(--white); border:2px dashed #D9CFB4;
+  }
+  .wd.done{background:var(--green); color:#fff; border:2px solid var(--green); box-shadow:0 3px 0 rgba(71,118,47,.35);}
+  .wd.today{outline:3px solid var(--red); outline-offset:2px;}
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    position:sticky; top:8px; z-index:50;
+    display:flex; gap:6px; background:var(--white);
+    border-radius:26px; padding:6px; margin:16px 0 18px;
+    box-shadow:0 6px 18px rgba(58,51,37,.14);
+  }
+  .tab-btn{
+    flex:1; border:0; background:transparent; cursor:pointer;
+    font-family:inherit; font-weight:800; font-size:.85rem; color:var(--ink-soft);
+    padding:10px 4px; border-radius:20px; transition:all .18s;
+  }
+  .tab-btn.active{background:linear-gradient(90deg,var(--green-dark),var(--green)); color:#fff; box-shadow:0 3px 8px rgba(71,118,47,.35);}
+  .panel{display:none; animation:pop .25s ease;}
+  .panel.active{display:block;}
+  @keyframes pop{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--white); border-radius:24px; padding:20px;
+    box-shadow:0 8px 24px rgba(58,51,37,.09); margin-bottom:16px;
+    border:2px solid #EFE8D5;
+  }
+  .day-title{font-size:1.3rem; font-weight:800; color:var(--green-dark);}
+  .day-sub{color:var(--ink-soft); font-weight:600; font-size:.9rem; margin-top:2px;}
+  .affirm{
+    margin-top:12px; background:var(--gold-light); border-radius:16px;
+    padding:12px 14px; font-weight:700; color:#8A6414; font-size:.95rem;
+    border-left:5px solid var(--gold);
+  }
+  .affirm .who{display:block; font-size:.75rem; color:var(--ink-soft); margin-top:4px; font-style:italic;}
+
+  /* ---------- checklist ---------- */
+  .move{
+    background:var(--cream); border:2px solid #EDE3C8; border-radius:18px;
+    padding:12px 14px; margin-top:10px; transition:all .15s;
+  }
+  .move.checked{background:var(--green-light); border-color:var(--green);}
+  .move-top{display:flex; align-items:flex-start; gap:12px; cursor:pointer; user-select:none;}
+  .move .box{
+    flex:0 0 30px; height:30px; border-radius:10px; border:3px solid var(--red);
+    background:#fff; display:flex; align-items:center; justify-content:center;
+    font-size:1rem; color:#fff; transition:all .15s; margin-top:2px;
+  }
+  .move.checked .box{background:var(--green); border-color:var(--green);}
+  .move .m-name{font-weight:800; font-size:1rem;}
+  .move.checked .m-name{text-decoration:line-through; color:var(--ink-soft);}
+  .move .m-detail{font-size:.85rem; color:var(--ink-soft); font-weight:600; margin-top:2px;}
+  .how-btn{
+    border:0; cursor:pointer; font-family:inherit; font-weight:800; font-size:.78rem;
+    background:var(--red-light); color:var(--red-dark);
+    padding:7px 12px; border-radius:999px; margin-top:10px;
+  }
+  .move.checked .how-btn{background:#D8EBC9; color:var(--green-dark);}
+  .howto{display:none; margin-top:10px; background:var(--white); border-radius:14px;
+    padding:12px 14px; border:2px dashed var(--mud-light);}
+  .howto.open{display:block; animation:pop .2s ease;}
+  .howto ol{margin:0 0 0 18px;}
+  .howto li{font-size:.87rem; font-weight:600; color:var(--ink); margin-bottom:6px; line-height:1.45;}
+  .howto .tip{
+    font-size:.83rem; font-weight:700; color:var(--green-dark);
+    background:var(--green-light); border-radius:10px; padding:8px 10px; margin-top:6px;
+  }
+
+  .progress-outer{background:var(--mud-light); border-radius:999px; height:18px; margin-top:16px; overflow:hidden;}
+  .progress-inner{
+    height:100%; width:0%; border-radius:999px; transition:width .4s ease;
+    background:linear-gradient(90deg,var(--green),var(--gold),var(--red));
+  }
+  .progress-label{text-align:center; font-weight:800; font-size:.85rem; color:var(--ink-soft); margin-top:6px;}
+
+  .big-btn{
+    display:block; width:100%; border:0; cursor:pointer; font-family:inherit;
+    background:linear-gradient(90deg,var(--green-dark),var(--green));
+    color:#fff; font-size:1.05rem; font-weight:800; padding:15px;
+    border-radius:20px; margin-top:14px; box-shadow:0 5px 0 rgba(71,118,47,.4);
+    transition:all .15s;
+  }
+  .big-btn:active{transform:translateY(3px); box-shadow:0 2px 0 rgba(71,118,47,.4);}
+  .big-btn:disabled{background:#E2DCC8; color:#AFA687; box-shadow:none; cursor:default;}
+  .big-btn.red{background:linear-gradient(90deg,var(--red-dark),var(--red)); box-shadow:0 5px 0 rgba(176,51,34,.4);}
+  .big-btn.gold{background:linear-gradient(90deg,#E0A22B,var(--gold)); color:#5d4200; box-shadow:0 5px 0 rgba(224,162,43,.35);}
+
+  .done-banner{
+    display:none; text-align:center; background:var(--gold-light);
+    border:3px dashed var(--gold); border-radius:20px; padding:18px; margin-top:14px;
+  }
+  .done-banner.show{display:block; animation:pop .4s ease;}
+  .done-banner .big{font-size:1.3rem; font-weight:800; color:#8A6414;}
+
+  /* ---------- rewards ---------- */
+  .tier{
+    border-radius:22px; padding:18px; margin-bottom:14px; border:3px solid #EDE6D0;
+    background:var(--white); position:relative; overflow:hidden;
+  }
+  .tier.unlocked{border-color:var(--gold); box-shadow:0 6px 20px rgba(242,179,61,.32);}
+  .tier.claimed{border-color:var(--green);}
+  .tier-head{display:flex; align-items:center; gap:12px;}
+  .tier-emoji{font-size:2rem;}
+  .tier-name{font-weight:800; font-size:1.1rem;}
+  .tier-req{font-size:.8rem; font-weight:700; color:var(--ink-soft);}
+  .tier-status{
+    margin-left:auto; font-size:.72rem; font-weight:800; padding:5px 10px; border-radius:999px;
+    background:#EFE9D8; color:var(--ink-soft); white-space:nowrap;
+  }
+  .tier.unlocked .tier-status{background:var(--gold); color:#5d4200;}
+  .tier.claimed .tier-status{background:var(--green); color:#fff;}
+  .tier-motto{font-size:.82rem; font-weight:700; color:var(--ink-soft); font-style:italic; margin-top:8px;}
+  .reward-opts{margin-top:12px; display:none;}
+  .tier.unlocked .reward-opts, .tier.claimed .reward-opts{display:block;}
+  .r-opt{
+    display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px;
+    border:2px solid #EDE6D0; margin-top:8px; cursor:pointer; font-weight:700; font-size:.92rem;
+    transition:all .15s; background:var(--cream);
+  }
+  .r-opt:hover{border-color:var(--red);}
+  .r-opt.picked{background:var(--red-light); border-color:var(--red);}
+  .r-opt .dot{flex:0 0 20px; height:20px; border-radius:50%; border:3px solid var(--red); background:#fff;}
+  .r-opt.picked .dot{background:var(--red);}
+  .claim-btn{
+    margin-top:10px; width:100%; border:0; cursor:pointer; font-family:inherit;
+    background:var(--gold); color:#5d4200; font-weight:800; font-size:.95rem;
+    padding:11px; border-radius:14px; box-shadow:0 4px 0 rgba(224,162,43,.3);
+  }
+  .claim-btn:disabled{background:#EFE9D8; color:#AFA687; box-shadow:none; cursor:default;}
+  .claimed-note{margin-top:10px; font-weight:800; color:var(--green-dark); font-size:.95rem; text-align:center;}
+  .locky{position:absolute; right:14px; bottom:10px; font-size:2.6rem; opacity:.12;}
+
+  /* ---------- calendar ---------- */
+  .cal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .cal-title{font-weight:800; font-size:1.1rem;}
+  .cal-nav{border:0; background:var(--green-light); color:var(--green-dark); font-weight:800;
+    width:36px; height:36px; border-radius:12px; cursor:pointer; font-size:1.1rem;}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+  .cal-dow{text-align:center; font-size:.68rem; font-weight:800; color:var(--ink-soft); padding:4px 0;}
+  .cal-day{
+    aspect-ratio:1; border-radius:12px; background:var(--cream); border:2px solid #EDE3C8;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-weight:800; font-size:.8rem; cursor:pointer; transition:all .12s;
+  }
+  .cal-day.empty{background:transparent; border:0; cursor:default;}
+  .cal-day.future{opacity:.35; cursor:default;}
+  .cal-day.done{background:var(--green); border-color:var(--green); color:#fff;}
+  .cal-day.today{outline:3px solid var(--red); outline-offset:1px;}
+  .cal-hint{margin-top:10px; font-size:.83rem; font-weight:600; color:var(--ink-soft); text-align:center;}
+
+  /* ---------- share modal ---------- */
+  .modal-bg{
+    display:none; position:fixed; inset:0; background:rgba(58,51,37,.5); z-index:100;
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-bg.show{display:flex;}
+  .modal{
+    background:#fff; border-radius:24px; padding:22px; max-width:420px; width:100%;
+    animation:pop .25s ease; max-height:85vh; overflow:auto;
+  }
+  .modal h3{color:var(--red); margin-bottom:10px;}
+  .share-text{
+    width:100%; font-family:inherit; font-weight:600; font-size:.92rem; color:var(--ink);
+    border:2px solid var(--gold-light); border-radius:14px; padding:12px; min-height:170px; resize:vertical;
+  }
+  .modal .row{display:flex; gap:8px; margin-top:12px;}
+  .modal .row .big-btn{margin-top:0; font-size:.95rem; padding:12px;}
+
+  /* ---------- save ---------- */
+  .save-code{
+    width:100%; font-family:monospace; font-size:.8rem; border:2px solid var(--green-light);
+    background:var(--cream); border-radius:14px; padding:12px; min-height:90px; resize:vertical;
+  }
+  .note{font-size:.85rem; color:var(--ink-soft); font-weight:600; line-height:1.5; margin-top:8px;}
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px);
+    background:var(--ink); color:#fff; font-weight:800; padding:12px 22px; border-radius:999px;
+    transition:transform .25s ease; z-index:200; font-size:.9rem; box-shadow:0 8px 20px rgba(0,0,0,.25);
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  h2.section{font-size:1.15rem; font-weight:800; margin:4px 0 12px; color:var(--green-dark);}
+  .safety{font-size:.8rem; color:var(--ink-soft); font-weight:600; line-height:1.5; text-align:center; margin-top:18px;}
+
+  /* confetti */
+  .confetti{position:fixed; top:-12px; z-index:300; pointer-events:none; border-radius:3px;
+    animation:fall linear forwards;}
+  @keyframes fall{ to{transform:translateY(105vh) rotate(720deg); opacity:.9;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">🧅 The Swamp Gym 🤼‍♀️</div>
+    <div class="tagline">The Stay-at-Home Mom's Personal Trainer · nacho average gym 💪</div>
+  </header>
+
+  <div class="streak-banner">
+    <div class="streak-chip"><div class="num" id="streakNum">0</div><div class="lab">🔥 day streak</div></div>
+    <div class="streak-chip"><div class="num" id="bestNum">0</div><div class="lab">🏆 best streak</div></div>
+    <div class="streak-chip"><div class="num" id="totalNum">0</div><div class="lab">✅ total days</div></div>
+  </div>
+  <div class="week-dots" id="weekDots"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="today">🏋️ Today</button>
+    <button class="tab-btn" data-tab="rewards">🏆 Rewards</button>
+    <button class="tab-btn" data-tab="cal">📅 Days</button>
+    <button class="tab-btn" data-tab="save">💾 Save</button>
+  </div>
+
+  <!-- TODAY -->
+  <div class="panel active" id="panel-today">
+    <div class="card">
+      <div class="day-title" id="dayTitle"></div>
+      <div class="day-sub" id="daySub"></div>
+      <div class="affirm" id="affirm"></div>
+      <div id="moves"></div>
+      <div class="progress-outer"><div class="progress-inner" id="progressBar"></div></div>
+      <div class="progress-label" id="progressLabel">0 of 0 done</div>
+      <button class="big-btn" id="finishBtn" disabled>Finish today's training 🤼‍♀️</button>
+      <div class="done-banner" id="doneBanner">
+        <div style="font-size:2rem;">🎉🧅🎉</div>
+        <div class="big">¡QUÉ BUENO! YOU DID IT!</div>
+        <div style="font-weight:700; color:#8A6414; margin-top:4px;" id="doneMsg"></div>
+        <button class="big-btn red" id="shareBtn" style="margin-top:12px;">📜 Send Colten the Swamp Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REWARDS -->
+  <div class="panel" id="panel-rewards">
+    <h2 class="section">🏆 The Reward Belt — pick ONE per tier!</h2>
+    <p class="note" style="margin:-4px 0 12px;">Keep your streak alive to unlock each tier. When one unlocks, pick your favorite prize, claim it, and send Colten the official Swamp Report so he pays up. 💰 (Psst: one missed day won't break your streak — every luchadora gets one Siesta Day. 💤)</p>
+    <div id="tiers"></div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="panel" id="panel-cal">
+    <div class="card">
+      <div class="cal-head">
+        <button class="cal-nav" id="calPrev">‹</button>
+        <div class="cal-title" id="calTitle"></div>
+        <button class="cal-nav" id="calNext">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-hint">Tap any past day to mark it complete (or un-mark it). 🧅</div>
+    </div>
+  </div>
+
+  <!-- SAVE -->
+  <div class="panel" id="panel-save">
+    <div class="card">
+      <h2 class="section">💾 Secret Swamp Scroll</h2>
+      <p class="note">Good news: your progress <b>auto-saves on this phone</b> — just check things off and go live your life. 🧅 The secret scroll below is your backup: copy it into your Notes app once in a while, and if you ever get a new phone (or the swamp floods), paste it below and tap <b>Restore</b>.</p>
+      <textarea class="save-code" id="saveCode" readonly></textarea>
+      <button class="big-btn" id="copyCode" style="font-size:.95rem; padding:12px;">📋 Copy my secret scroll</button>
+      <div style="height:14px;"></div>
+      <textarea class="save-code" id="restoreCode" placeholder="Paste a secret scroll here to restore..."></textarea>
+      <button class="big-btn gold" id="restoreBtn" style="font-size:.95rem; padding:12px;">🔮 Restore my progress</button>
+    </div>
+  </div>
+
+  <div class="safety">
+    Made with 💚 for Claudia by Colten. Official gym of the swamp.<br>
+    You're doing amazing. Now get that excuse outta my face. 🌽
+  </div>
+</div>
+
+<!-- share modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3>📜 Official Swamp Report</h3>
+    <textarea class="share-text" id="shareText"></textarea>
+    <div class="row">
+      <button class="big-btn" id="copyShare">📋 Copy</button>
+      <button class="big-btn red" id="closeModal">Done</button>
+    </div>
+    <p class="note">Copy it, then text it to Colten. He signed a contract. He has to pay up. 🤝</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA =================
+   move format: [name, quick detail, [step-by-step], form tip]
+*/
+const PLAN = [
+  { // Sunday
+    name:"🦅 Eagle Powers Sunday", sub:"Active rest · ~10 min · even champions rest",
+    moves:[
+      ["Gentle 10-min stroll or sway", "Outside, hallway laps, or rocking a babe — soft movement only",
+        ["Pick your arena: sidewalk, hallway, or living room.",
+         "Walk (or sway with a baby) at an easy pace — you should be able to hum a tune.",
+         "Let your arms swing loose and drop your shoulders away from your ears.",
+         "Keep going for about 10 minutes. That's it. That's the workout."],
+        "Rest days keep streaks alive. This is training, luchadora."],
+      ["Big glass of water", "Fill it up, drink the whole thing",
+        ["Get the biggest cup in the swamp.",
+         "Fill it with water (not coffee — nice try).",
+         "Drink all of it. Refill for bonus points."],
+        "Hydrated muscles recover faster. Also: you probably forgot to drink water today. Moms always do."],
+      ["Full-body reach & stretch", "~2 minutes of feeling human again",
+        ["Stand tall, reach both arms up to the sky and take a big breath in.",
+         "Exhale and lean gently to the right — feel the stretch down your left side. Hold 10 seconds.",
+         "Come back to center, then lean left. Hold 10 seconds.",
+         "Roll your shoulders backward 5 times, then forward 5 times.",
+         "Repeat the whole thing once more."],
+        "Don't bounce in stretches — just breathe and melt into them."],
+      ["Name one win from this week", "Say it out loud — yes, out loud",
+        ["Think of ONE thing you did well this week. Anything. Kept two tiny humans alive counts.",
+         "Say it out loud, even if the only audience is a baby.",
+         "No takebacks, no 'but'. The win stands."],
+        "Ogres have layers. So does confidence. This builds one."],
+      ["3 slow belly breaths", "In through the nose, sloooow out the mouth",
+        ["Sit or lie somewhere comfy. Put both hands on your belly.",
+         "Breathe in through your nose for 4 counts — let your belly puff out into your hands.",
+         "Breathe out through your mouth for 6 counts, slow like a deflating balloon.",
+         "Repeat 3 times (or 10 — nobody's counting)."],
+        "Slow breathing flips your body into recovery mode. Breathing counts today. Take it easy."]
+    ]
+  },
+  { // Monday
+    name:"🧅 This Is My Swamp Monday", sub:"Full-body wake-up · ~12 min · claim your territory",
+    moves:[
+      ["March in place — 2 min", "Swing those arms, put on a song",
+        ["Stand tall, feet hip-width apart.",
+         "Lift your right knee up toward hip height, then set it down and lift the left. Like a proud parade march.",
+         "Swing your arms as you go — opposite arm to knee.",
+         "Keep a steady beat for about 2 minutes (one full song works great)."],
+        "Stand tall like a string is pulling the top of your head up. No slouching in MY swamp."],
+      ["Wall push-ups — 10", "Push-ups, but the wall is your friend",
+        ["Stand facing a wall, about an arm's length away.",
+         "Place both palms flat on the wall at shoulder height, hands a bit wider than your shoulders.",
+         "Keep your body in one straight line (like a plank of wood, or an ogre statue).",
+         "Bend your elbows and slowly lean your chest toward the wall.",
+         "Push through your palms to press yourself back to the start. That's 1. Do 10."],
+        "Too easy? Step your feet further from the wall. Too hard? Step closer. The wall doesn't judge."],
+      ["Couch squats — 12", "Sit down... psych! Stand back up",
+        ["Stand in front of the couch with your back to it, feet shoulder-width apart, toes turned slightly out.",
+         "Push your hips BACK like you're about to sit down, arms reaching forward for balance.",
+         "Lower slowly until your bottom lightly taps the couch cushion — don't actually sit!",
+         "Push through your heels and squeeze your legs to stand back up tall. That's 1. Do 12."],
+        "Knees point the same way as your toes. Chest proud, like you just won a wrestling match. Level up: skip the couch tap and squat lower, or hold a baby for extra weight. 🏋️"],
+      ["Standing knee lifts — 10 each side", "Slow + controlled, use the wall for balance",
+        ["Stand tall next to a wall or counter, one hand resting on it for balance.",
+         "Slowly lift your right knee up to about hip height.",
+         "Pause for one second at the top, then lower it down with control.",
+         "Do 10 on the right, then 10 on the left."],
+        "Breathe out as the knee comes up. Slow and smooth beats fast and floppy."],
+      ["Wall sit — 30 seconds", "The wall throne. Sit on it",
+        ["Stand with your back flat against a wall.",
+         "Walk your feet out about 2 feet from the wall, hip-width apart.",
+         "Slide your back down the wall until your knees are bent (90° is the goal — higher up is totally fine to start).",
+         "Hold there and breathe for 30 seconds. You may growl like an ogre."],
+        "Keep knees above your ankles, not pushed past your toes. Level up: go for 45–60 seconds and growl louder."],
+      ["Victory stretch — 1 min", "Arms up, deep breath, claim the win",
+        ["Reach both arms overhead as high as you can and take a huge breath in.",
+         "Exhale and let your arms float down slowly.",
+         "Roll your shoulders back a few times.",
+         "Say it with me: 'This is MY swamp.' Day one of the week: conquered."],
+        "You showed up on a Monday. That's champion behavior."]
+    ]
+  },
+  { // Tuesday
+    name:"🧅 Ogres-Have-Layers Tuesday", sub:"Tush + deep core · ~12 min · your core has layers too — let's rebuild them",
+    moves:[
+      ["Glute bridges — 2 sets of 12", "The couch-cushion booty builder",
+        ["Lie on your back on the floor (or a rug), knees bent, feet flat and hip-width apart, arms by your sides.",
+         "Squeeze your bottom and push through your heels to lift your hips up toward the ceiling.",
+         "Stop when your body makes a straight ramp from knees to shoulders. Pause 1 second at the top.",
+         "Lower back down slowly, one vertebra at a time. That's 1.",
+         "Do 12, rest about 30 seconds, then do 12 more."],
+        "Squeeze your bottom at the top like you're cracking a walnut. Don't arch your lower back — keep ribs down."],
+      ["Heel slides — 10 each leg", "Sneaky-gentle deep core rebuilding",
+        ["Lie on your back, both knees bent, feet flat on the floor.",
+         "Breathe out and gently draw your belly button in — like softly hugging your insides. Not a hard clench!",
+         "Keeping that gentle hug, slowly slide your right heel along the floor until the leg is almost straight.",
+         "Slide it back to the start. Keep breathing the whole time!",
+         "Do 10 on the right, then 10 on the left."],
+        "Your lower back should stay quiet and still — if it arches, don't slide as far. Socks on hard floor = easy mode."],
+      ["Bird-dogs — 8 each side", "Balance move. Wobbling = working",
+        ["Get on your hands and knees: wrists under shoulders, knees under hips. Back flat like a table.",
+         "Slowly reach your RIGHT arm forward and your LEFT leg back at the same time, until both are level with your back.",
+         "Hold for 2 seconds. Try not to tip over (wobbling is normal and honestly, funny).",
+         "Bring them back down, then switch: left arm + right leg.",
+         "That's 1 each side. Do 8 per side."],
+        "Pretend there's a cup of hot coffee on your lower back. Do NOT spill the precious coffee."],
+      ["Clamshells — 12 each side", "Open like a clam. A powerful clam",
+        ["Lie on your right side, head resting on your arm, knees bent about 45° and stacked, feet together.",
+         "Keeping your feet TOUCHING, lift your top knee up and open — like a clamshell opening.",
+         "Only go as far as you can without your hips rolling backward. Lower slowly.",
+         "Do 12, then roll over and do 12 on the other side."],
+        "Small movement is correct movement. You'll feel it on the side of your bottom — that's the good stuff."],
+      ["Deep belly breathing — 2 min", "The secret final boss of core recovery",
+        ["Lie on your back or sit comfy. Hands on your belly.",
+         "Inhale through your nose 4 counts — belly expands wide into your hands, ribs open sideways.",
+         "Exhale slowly through your mouth 6 counts — gently draw the belly in, like slowly zipping up jeans.",
+         "Repeat for about 2 minutes."],
+        "This trains the deepest core layer — the foundation everything else stacks on. Ogres have layers. Cores have layers. This is layer one."]
+    ]
+  },
+  { // Wednesday
+    name:"🫏 Donkey Trek Wednesday", sub:"Fresh-air quest · ~15 min · strollers welcome, waffles after",
+    moves:[
+      ["15-minute walk", "The noble quest — stroller, mall, or hallway",
+        ["Choose your quest route: neighborhood, mall lap, or epic hallway loops.",
+         "Walk at a pace where you could still chat with an annoying talking donkey, but you feel warmed up.",
+         "Stand tall, look ahead (not at your feet), let your arms swing.",
+         "Keep moving for ~15 minutes. Stroller pushing absolutely counts — that's resistance training."],
+        "Bad weather? March around the house for 15 minutes. The quest adapts."],
+      ["Walking lunges — 5 each leg", "Sneak these in mid-walk",
+        ["Stand tall, hands on hips (or one hand on the stroller for balance).",
+         "Take a big step FORWARD with your right foot — about 2 feet.",
+         "Bend both knees to lower down: back knee dips toward the ground, front knee stays over your ankle.",
+         "Only go as low as feels okay! Push through your front heel to bring your feet back together.",
+         "Now step forward with the left. That's 1 each. Do 5 per leg."],
+        "Wobbly is normal. Level up: go deeper, or do 8 per leg instead of 5."],
+      ["Heel raises — 15", "Tip-toes at the counter",
+        ["Stand facing a counter (or the stroller handle), hands resting on it lightly.",
+         "Feet hip-width apart. Slowly rise up onto your tiptoes.",
+         "Pause 1 second at the top — feel those calves working.",
+         "Lower down slooowly, like an elevator, not a dropped sandwich. That's 1. Do 15."],
+        "The slow lowering is where the magic happens. Take 3 seconds on the way down."],
+      ["Calf + hip stretch", "30 seconds each side, post-quest cooldown",
+        ["Calf: face a wall, hands on it. Step your right foot back, leg straight, heel pressed down. Lean gently forward until you feel a stretch in the back of your lower leg. Hold 30 seconds, switch legs.",
+         "Hip: stand tall, tuck your tailbone slightly under (like a shy dog), then shift your hips gently forward. You'll feel a stretch at the front of your hip. Hold 30 seconds each side."],
+        "Stretch to 'ahh', never to 'ow'."],
+      ["Sunshine moment", "Face the sky, 3 breaths",
+        ["Find sky. A window works if the swamp weather is bad.",
+         "Face it, close your eyes, and take 3 slow breaths.",
+         "That's vitamin D and vitamin 'I'm-a-person-not-just-a-snack-dispenser'."],
+        "60 seconds of quiet counts double for moms of two under two."]
+    ]
+  },
+  { // Thursday
+    name:"🤼‍♀️ Chancho Power Thursday", sub:"Upper body · ~12 min · for those baby-hauling guns",
+    moves:[
+      ["Wall or counter push-ups — 2 sets of 10", "Level up from Monday's wall",
+        ["Same idea as Monday, but if you're feeling strong, use the kitchen counter instead of the wall (lower = harder).",
+         "Hands on the edge, slightly wider than shoulders. Walk your feet back until your body is a straight line.",
+         "Bend elbows, lower your chest toward the counter with control.",
+         "Push back up strong. Do 10, shake your arms out, rest 30 seconds, do 10 more."],
+        "Keep your body straight — no drooping hips, no mountain butts. You're a plank, not a hammock. Level up: knees on the floor, or full push-ups when you're feeling mighty."],
+      ["Chair dips — 2 sets of 8", "The sturdy-chair arm blaster",
+        ["Sit on the edge of a sturdy chair (not a rolling chair — this is not a stunt show).",
+         "Grip the front edge of the seat, hands beside your hips, fingers pointing forward.",
+         "Slide your bottom just off the edge, knees bent, feet flat on the floor.",
+         "Bend your elbows straight BACK and lower yourself a few inches.",
+         "Press through your palms to push back up. That's 1. Do 8, rest, do 8 more."],
+        "Small dips are perfect. Keep your back close to the chair, elbows pointing behind you (not out to the sides)."],
+      ["Arm circles — 60 seconds", "Sounds cute. Burns like destiny",
+        ["Stand tall, arms straight out to the sides like a T.",
+         "Make small circles forward — about the size of a dinner plate — for 30 seconds.",
+         "Reverse: small circles backward for 30 seconds.",
+         "When it starts to burn around second 20, laugh through the pain. That is the way of the luchador."],
+        "Keep shoulders down away from your ears. Tiny circles, big results."],
+      ["Baby overhead press — 2 sets of 10", "Lift the chancho! (giggles guaranteed)",
+        ["Grab your happiest baby (or a water jug if both are napping — do NOT wake the baby, this is sacred law).",
+         "Stand tall, feet hip-width, holding baby securely at chest height, hands firmly around their torso.",
+         "Squeeze your bottom, keep ribs down, and press baby up overhead until your arms are almost straight.",
+         "Lower slowly back to chest — bonus points for a kiss on the way down. That's 1. Do 10, rest, do 10 more."],
+        "Don't let your lower back arch — the bottom-squeeze protects it. Warning: babies find this HILARIOUS and will demand more sets."],
+      ["Doorway chest stretch — 30 sec each side", "Un-hunch from all that baby holding",
+        ["Stand in a doorway. Place your right forearm flat against the door frame, elbow at shoulder height.",
+         "Step forward gently with your right foot until you feel a nice stretch across your chest and shoulder.",
+         "Hold 30 seconds and breathe. Switch sides.",
+         "This undoes the mom-hunch from feeding, rocking, and carrying. Heavenly."],
+        "Gentle stretch, not a yank. Your chest muscles have been through a lot."]
+    ]
+  },
+  { // Friday
+    name:"🎺 Fiesta Friday", sub:"Cardio in disguise · ~12 min · the kids are your backup dancers",
+    moves:[
+      ["3-song kitchen dance party", "Crank the music. Dignity optional",
+        ["Pick 3 songs that make you feel like the main character.",
+         "Press play LOUD (well, nap-appropriate loud).",
+         "Dance however your body wants. There are no wrong moves in the swamp.",
+         "The babies are your backup dancers. They have no rhythm. Carry the team."],
+        "If you're smiling by song two, it's working. This is real cardio wearing a party hat."],
+      ["Freeze dance — 1 song", "Statue mode: engage",
+        ["Play one more song, but pause it randomly (or have a kid 'help').",
+         "When the music stops: FREEZE mid-move like a majestic statue.",
+         "Hold completely still until the music returns — holding a pose is secretly a muscle workout.",
+         "Repeat until the song ends. The sillier the freeze, the better the workout. That's science."],
+        "Deep-frozen lunge poses = bonus leg day. The kids will beg for this one daily."],
+      ["Squat-bounces to the beat — 20", "Bouncy squats, DJ's orders",
+        ["Feet shoulder-width apart, sink into a shallow squat — like hovering over a questionable chair.",
+         "Stay low-ish and do small bounces up and down to the beat of the music.",
+         "Keep your heels on the floor and your chest up.",
+         "Count 20 bounces, then shake your legs out."],
+        "Shallow is fine! You're bouncing, not breaking the floor. Feel it in the thighs? ¡Qué bueno!"],
+      ["Twist + reach — 10 each side", "Wring yourself out like a towel",
+        ["Stand tall, feet hip-width, knees soft.",
+         "Twist your upper body to the right while reaching your left arm across and up to the right corner of the room.",
+         "Come back to center, then twist left, reaching your right arm across.",
+         "Nice and playful, to the music. 10 each side."],
+        "Let your back heel pivot as you twist. Smooth like a dance move, because it is one."],
+      ["Slow-sway cool-down — 1 song", "The championship slow dance",
+        ["Put on one slow song.",
+         "Pick up a baby (or both, you absolute champion) and slow-dance around the room.",
+         "Big deep breaths. Let your heart rate float back down.",
+         "Yes, this will make you tear up a little. That's part of the workout."],
+        "Congratulations: you just did cardio, strength, and a core memory. All in one."]
+    ]
+  },
+  { // Saturday
+    name:"🩲 Stretchy Pants Saturday", sub:"Deep stretch reset · ~12 min · they're for FUN (and recovery)",
+    moves:[
+      ["Cat-cow — 10 slow rounds", "The classic spine un-cruncher",
+        ["Get on hands and knees: wrists under shoulders, knees under hips.",
+         "COW: Breathe in, drop your belly toward the floor, lift your chest and tailbone up, look gently forward.",
+         "CAT: Breathe out, press the floor away and round your spine up to the ceiling, tuck your chin like an angry Halloween cat.",
+         "Flow slowly between the two with your breath. That's 1 round. Do 10."],
+        "Move slow like warm honey. Your spine has been carrying babies all week — thank it."],
+      ["Child's pose — 1 minute", "The official nap-that-isn't-a-nap",
+        ["From hands and knees, spread your knees wide and bring your big toes together behind you.",
+         "Sink your hips back toward your heels.",
+         "Walk your hands forward and rest your forehead on the floor (or a pillow).",
+         "Breathe slowly into your back for 1 full minute. Ignore all noises. You are one with the swamp."],
+        "If your head doesn't reach the floor, stack fists or a pillow under your forehead. Comfort is the whole point."],
+      ["Kneeling hip-flexor stretch — 30 sec each side", "For hips that sit, rock, and carry all day",
+        ["Kneel on your right knee (put a pillow under it — you've earned soft knees), left foot flat in front, like a proposal.",
+         "Tuck your tailbone slightly under, then gently shift your whole body forward an inch or two.",
+         "You should feel a stretch down the front of your right hip/thigh. Hold 30 seconds, breathe.",
+         "Switch sides."],
+        "If you feel it in your lower back, un-shift a little and re-tuck the tailbone. Gentle wins."],
+      ["Figure-4 stretch — 30 sec each side", "Deep booty stretch, chef's kiss",
+        ["Lie on your back, both knees bent, feet flat.",
+         "Cross your right ankle over your left knee, making a '4' shape with your legs.",
+         "Reach through the gap and gently pull your left thigh toward your chest.",
+         "Feel the stretch deep in your right hip/bottom. Hold 30 seconds. Switch sides."],
+        "Flex the crossed foot to protect your knee. This one un-does SO much baby-carrying."],
+      ["5 deep breaths + one kind thing", "The final boss: being nice to yourself",
+        ["Lie flat or sit comfy. Close your eyes.",
+         "Take 5 slow, deep breaths — in through the nose, out through the mouth.",
+         "Then say ONE kind thing about your body, out loud. It grew two humans. Start there.",
+         "No sarcasm allowed. The swamp hears everything."],
+        "This is the hardest exercise in the whole app. Do it anyway. Every Saturday."]
+    ]
+  }
+];
+
+const AFFIRMATIONS = [
+  ["Ogres have layers. Fitness has layers. Today you add one. 🧅", "— ancient swamp proverb"],
+  ["Today... we are professionals. 🤼‍♀️", "— basically Nacho"],
+  ["They are stretchy pants. They are for FUN. And squats.", "— wisdom of the luchador"],
+  ["Better out than in, I always say — especially sweat.", "— a wise ogre"],
+  ["You have eagle powers today. Use them. 🦅", "— the eggs worked"],
+  ["Get that excuse outta my face! 🌽", "— corn-based motivation"],
+  ["This is YOUR swamp. Defend it — 12 minutes at a time.", "— territorial fitness advice"],
+  ["It's the beeeest. (You. You're the best.)", "— official ruling"],
+  ["A champion doesn't need perfect days. Just 12 minutes and stretchy pants.", "— gym motto"]
+];
+
+const TIERS = [
+  { days:3,  emoji:"🧅", name:"Onion Apprentice", motto:"\"Ogres have layers. You've got three.\"", rewards:[
+      "☕ Solo coffee run — Colten guards the swamp (both kids, no backup)",
+      "🛁 30-minute bath, door LOCKED — full 'WHAT are you doing in my swamp?!' privileges",
+      "📺 Colten runs the entire bedtime gauntlet + you pick the show"
+  ]},
+  { days:7,  emoji:"🫏", name:"Noble Steed", motto:"\"Seven days?! That's a whole week of glorious.\"", rewards:[
+      "💆‍♀️ 20-minute massage from Colten (no phone, no 'real quick', full effort)",
+      "😴 Sleep-in morning — Colten handles both little onions solo",
+      "💅 Nails done — salon trip or the fancy at-home kit"
+  ]},
+  { days:14, emoji:"🤼‍♀️", name:"La Luchadora", motto:"\"Two weeks. You've earned the stretchy pants of honor.\"", rewards:[
+      "🌹 Real date night — sitter handled, you just show up gorgeous",
+      "🛍️ $25 treat-yourself budget — stretchy pants or whatever you desire, zero guilt",
+      "🍿 Full movie-night setup: snacks, blanket, phone hidden, zero interruptions"
+  ]},
+  { days:30, emoji:"🦅", name:"EAGLE POWERS", motto:"\"Thirty days. The prophecy is fulfilled.\"", rewards:[
+      "🏝️ Mom's FULL day off — Colten runs the entire swamp, sunrise to bedtime",
+      "🚗 Day trip of your choosing — the swamp will hold",
+      "💆‍♀️ Professional spa or massage appointment (a real one, with the robes)"
+  ]}
+];
+
+/* ================= STATE ================= */
+let state = { done:{}, best:0, claimed:{}, picked:{} };
+let calCursor = null;
+
+const $ = id => document.getElementById(id);
+function key(d){
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function todayKey(){ return key(new Date()); }
+
+/* ---- streak with 1 Siesta Day per streak ---- */
+function calcStreak(){
+  let d = new Date();
+  if(!state.done[key(d)]) d.setDate(d.getDate()-1);
+  let streak = 0, graceLeft = 1;
+  while(true){
+    if(state.done[key(d)]){ streak++; d.setDate(d.getDate()-1); }
+    else if(streak > 0 && graceLeft > 0){
+      graceLeft--; d.setDate(d.getDate()-1);
+      if(!state.done[key(d)]) break;
+    }
+    else break;
+  }
+  return streak;
+}
+function totalDays(){ return Object.keys(state.done).length; }
+
+/* ================= RENDER ================= */
+function renderStats(){
+  const s = calcStreak();
+  if(s > state.best) state.best = s;
+  $("streakNum").textContent = s;
+  $("bestNum").textContent = state.best;
+  $("totalNum").textContent = totalDays();
+  renderWeekDots();
+  renderTiers();
+  renderSaveCode();
+}
+
+function renderWeekDots(){
+  const wd = $("weekDots"); wd.innerHTML = "";
+  const labels = ["S","M","T","W","T","F","S"];
+  const now = new Date();
+  const start = new Date(now); start.setDate(now.getDate() - now.getDay());
+  for(let i=0;i<7;i++){
+    const d = new Date(start); d.setDate(start.getDate()+i);
+    const el = document.createElement("div");
+    el.className = "wd" + (state.done[key(d)] ? " done" : "") + (key(d)===todayKey() ? " today" : "");
+    el.textContent = state.done[key(d)] ? "✓" : labels[i];
+    wd.appendChild(el);
+  }
+}
+
+function renderToday(){
+  const now = new Date();
+  const plan = PLAN[now.getDay()];
+  $("dayTitle").textContent = plan.name;
+  $("daySub").textContent = now.toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric"}) + " · " + plan.sub;
+  const a = AFFIRMATIONS[(now.getDate() + now.getMonth()) % AFFIRMATIONS.length];
+  $("affirm").innerHTML = a[0] + '<span class="who">' + a[1] + '</span>';
+
+  const movesEl = $("moves"); movesEl.innerHTML = "";
+  plan.moves.forEach((m,i)=>{
+    const div = document.createElement("div");
+    div.className = "move"; div.dataset.i = i;
+    const steps = m[2].map(s=>"<li>"+s+"</li>").join("");
+    div.innerHTML =
+      '<div class="move-top"><div class="box">✓</div><div><div class="m-name">'+m[0]+'</div><div class="m-detail">'+m[1]+'</div></div></div>'
+      + '<button class="how-btn">📖 Show me how</button>'
+      + '<div class="howto"><ol>'+steps+'</ol><div class="tip">💡 '+m[3]+'</div></div>';
+    div.querySelector(".move-top").addEventListener("click", ()=>{ div.classList.toggle("checked"); updateProgress(); });
+    const hb = div.querySelector(".how-btn");
+    const ht = div.querySelector(".howto");
+    hb.addEventListener("click", (e)=>{
+      e.stopPropagation();
+      ht.classList.toggle("open");
+      hb.textContent = ht.classList.contains("open") ? "🙈 Hide the how" : "📖 Show me how";
+    });
+    movesEl.appendChild(div);
+  });
+
+  if(state.done[todayKey()]){
+    document.querySelectorAll(".move").forEach(m=>m.classList.add("checked"));
+    showDone(false);
+  }
+  updateProgress();
+}
+
+function updateProgress(){
+  const all = document.querySelectorAll(".move");
+  const done = document.querySelectorAll(".move.checked");
+  const pct = all.length ? Math.round(done.length/all.length*100) : 0;
+  $("progressBar").style.width = pct + "%";
+  $("progressLabel").textContent = done.length + " of " + all.length + " done" + (pct===100 ? " — ¡qué bueno! 🎉" : "");
+  $("finishBtn").disabled = pct !== 100 || !!state.done[todayKey()];
+  if(state.done[todayKey()]) $("finishBtn").textContent = "Completed — the swamp is proud 🧅";
+}
+
+function showDone(withConfetti){
+  $("doneBanner").classList.add("show");
+  $("finishBtn").textContent = "Completed — the swamp is proud 🧅";
+  $("finishBtn").disabled = true;
+  const s = calcStreak();
+  const nxt = TIERS.find(t => s < t.days);
+  $("doneMsg").textContent = nxt
+    ? (nxt.days - s) + " more day" + (nxt.days - s === 1 ? "" : "s") + " to unlock " + nxt.emoji + " " + nxt.name + "!"
+    : "You've unlocked EVERY tier. The prophecy is complete. 🦅";
+  if(withConfetti) confetti();
+}
+
+/* ---- rewards ---- */
+function renderTiers(){
+  const s = Math.max(calcStreak(), state.best);
+  const wrap = $("tiers"); wrap.innerHTML = "";
+  TIERS.forEach((t,ti)=>{
+    const unlocked = s >= t.days;
+    const claimed = state.claimed[ti] !== undefined;
+    const div = document.createElement("div");
+    div.className = "tier" + (claimed ? " claimed" : unlocked ? " unlocked" : "");
+    let status = claimed ? "CLAIMED 💰" : unlocked ? "UNLOCKED!" : (t.days - s) + " days to go";
+    let html = '<div class="tier-head"><div class="tier-emoji">'+t.emoji+'</div>'
+      + '<div><div class="tier-name">'+t.name+'</div><div class="tier-req">'+t.days+'-day streak</div></div>'
+      + '<div class="tier-status">'+status+'</div></div>'
+      + '<div class="tier-motto">'+t.motto+'</div>';
+    if(!unlocked && !claimed) html += '<div class="locky">🔒</div>';
+    html += '<div class="reward-opts" id="opts-'+ti+'"></div>';
+    div.innerHTML = html;
+    wrap.appendChild(div);
+
+    if(unlocked || claimed){
+      const opts = div.querySelector("#opts-"+ti);
+      t.rewards.forEach((r,ri)=>{
+        const o = document.createElement("div");
+        const isPicked = claimed ? state.claimed[ti]===ri : state.picked[ti]===ri;
+        o.className = "r-opt" + (isPicked ? " picked" : "");
+        o.innerHTML = '<div class="dot"></div><div>'+r+'</div>';
+        if(!claimed) o.addEventListener("click", ()=>{ state.picked[ti]=ri; renderTiers(); });
+        opts.appendChild(o);
+      });
+      if(claimed){
+        const n = document.createElement("div");
+        n.className = "claimed-note";
+        n.textContent = "Enjoy it, champion. You earned it. 🏆";
+        opts.appendChild(n);
+      } else {
+        const b = document.createElement("button");
+        b.className = "claim-btn";
+        b.textContent = state.picked[ti]!==undefined ? "💰 Claim this prize + summon Colten!" : "Pick a prize above first 👆";
+        b.disabled = state.picked[ti]===undefined;
+        b.addEventListener("click", ()=>{
+          state.claimed[ti] = state.picked[ti];
+          confetti();
+          renderTiers(); renderSaveCode();
+          openShare(buildShare("tier", ti));
+        });
+        opts.appendChild(b);
+      }
+    }
+  });
+}
+
+/* ---- calendar ---- */
+function renderCal(){
+  if(!calCursor){ const n = new Date(); calCursor = new Date(n.getFullYear(), n.getMonth(), 1); }
+  const y = calCursor.getFullYear(), m = calCursor.getMonth();
+  $("calTitle").textContent = calCursor.toLocaleDateString(undefined,{month:"long", year:"numeric"});
+  const grid = $("calGrid"); grid.innerHTML = "";
+  ["S","M","T","W","T","F","S"].forEach(d=>{
+    const e = document.createElement("div"); e.className="cal-dow"; e.textContent=d; grid.appendChild(e);
+  });
+  const first = new Date(y,m,1).getDay();
+  const days = new Date(y,m+1,0).getDate();
+  const now = new Date(); now.setHours(0,0,0,0);
+  for(let i=0;i<first;i++){ const e=document.createElement("div"); e.className="cal-day empty"; grid.appendChild(e); }
+  for(let d=1; d<=days; d++){
+    const dt = new Date(y,m,d);
+    const k = key(dt);
+    const e = document.createElement("div");
+    const isFuture = dt > now;
+    e.className = "cal-day" + (state.done[k] ? " done" : "") + (k===todayKey() ? " today" : "") + (isFuture ? " future" : "");
+    e.innerHTML = state.done[k] ? "🧅" : d;
+    if(!isFuture){
+      e.addEventListener("click", ()=>{
+        if(state.done[k]) delete state.done[k]; else state.done[k]=true;
+        if(k===todayKey() && !state.done[k]){ $("doneBanner").classList.remove("show"); }
+        renderCal(); renderStats(); renderToday();
+      });
+    }
+    grid.appendChild(e);
+  }
+}
+
+/* ---- share ---- */
+function buildShare(kind, tierIdx){
+  const s = calcStreak();
+  const plan = PLAN[new Date().getDay()];
+  let msg = "📜 OFFICIAL SWAMP REPORT 🧅🤼‍♀️\n\n";
+  if(kind === "day"){
+    msg += "Claudia has completed " + plan.name + ".\n";
+    msg += "🔥 Streak: " + s + " day" + (s===1?"":"s") + "\n";
+    msg += "✅ Total trainings: " + totalDays() + "\n";
+    const nxt = TIERS.find(t => s < t.days);
+    if(nxt) msg += "🏆 " + (nxt.days - s) + " more day" + (nxt.days-s===1?"":"s") + " until she unlocks " + nxt.emoji + " " + nxt.name + "...\n";
+    msg += "\nToday, she was a professional. It's the beeest.\n";
+  } else {
+    const t = TIERS[tierIdx];
+    msg += "🚨 SOUND THE SWAMP HORN 🚨\n";
+    msg += "Claudia hit a " + t.days + "-day streak and earned the rank of " + t.emoji + " " + t.name + "!\n\n";
+    msg += "She hereby claims her prize:\n➡️ " + t.rewards[state.claimed[tierIdx]] + "\n\n";
+    msg += "Pay up, or get that corn outta my face. 🌽\n";
+  }
+  msg += "\nLove, the champion of the swamp 💚";
+  return msg;
+}
+function openShare(text){
+  $("shareText").value = text;
+  $("modalBg").classList.add("show");
+}
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>toast("Copied! Text it to Colten 📜"))
+      .catch(()=>fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  const ta = document.createElement("textarea");
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast("Copied! Text it to Colten 📜"); }
+  catch(e){ toast("Select the text + copy it manually 💚"); }
+  document.body.removeChild(ta);
+}
+
+/* ---- save code + auto-save (hosted version) ---- */
+function persist(){
+  try{ localStorage.setItem("swampGymState", JSON.stringify(state)); }catch(e){}
+}
+function loadPersisted(){
+  try{
+    const raw = localStorage.getItem("swampGymState");
+    if(!raw) return;
+    const obj = JSON.parse(raw);
+    if(obj && obj.done) state = { done: obj.done||{}, best: obj.best||0, claimed: obj.claimed||{}, picked: obj.picked||{} };
+  }catch(e){}
+}
+function renderSaveCode(){
+  try{ $("saveCode").value = btoa(JSON.stringify(state)); }catch(e){}
+  persist();
+}
+function restore(codeStr){
+  try{
+    const obj = JSON.parse(atob(codeStr.trim()));
+    if(typeof obj !== "object" || !obj.done) throw new Error("bad");
+    state = { done: obj.done||{}, best: obj.best||0, claimed: obj.claimed||{}, picked: obj.picked||{} };
+    calCursor = null;
+    renderStats(); renderToday(); renderCal();
+    $("doneBanner").classList.toggle("show", !!state.done[todayKey()]);
+    toast("Progress restored! Welcome back to the swamp 🧅");
+  }catch(e){ toast("Hmm, that scroll didn't work 🤔 Double-check it!"); }
+}
+
+/* ---- toast + confetti ---- */
+let toastTimer;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 2600);
+}
+function confetti(){
+  const colors = ["#6BA84F","#F2B33D","#D64933","#8B6F47","#A4C77E","#F5D07A"];
+  for(let i=0;i<90;i++){
+    const c = document.createElement("div");
+    c.className = "confetti";
+    const size = 6 + (i % 8);
+    c.style.width = size+"px"; c.style.height = (size*1.4)+"px";
+    c.style.left = (i * 137.5 % 100) + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = (2.2 + (i % 10)/6) + "s";
+    c.style.animationDelay = ((i % 14)/10) + "s";
+    if(i % 3 === 0) c.style.borderRadius = "50%";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(), 4600);
+  }
+}
+
+/* ================= WIRE-UP ================= */
+document.querySelectorAll(".tab-btn").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab-btn").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    $("panel-"+b.dataset.tab).classList.add("active");
+  });
+});
+
+$("finishBtn").addEventListener("click", ()=>{
+  state.done[todayKey()] = true;
+  renderStats(); renderCal();
+  showDone(true);
+  updateProgress();
+});
+$("shareBtn").addEventListener("click", ()=>openShare(buildShare("day")));
+$("copyShare").addEventListener("click", ()=>copyText($("shareText").value));
+$("closeModal").addEventListener("click", ()=>$("modalBg").classList.remove("show"));
+$("modalBg").addEventListener("click", e=>{ if(e.target===$("modalBg")) $("modalBg").classList.remove("show"); });
+$("copyCode").addEventListener("click", ()=>copyText($("saveCode").value));
+$("restoreBtn").addEventListener("click", ()=>restore($("restoreCode").value));
+$("calPrev").addEventListener("click", ()=>{ calCursor.setMonth(calCursor.getMonth()-1); renderCal(); });
+$("calNext").addEventListener("click", ()=>{ calCursor.setMonth(calCursor.getMonth()+1); renderCal(); });
+
+loadPersisted();
+renderToday();
+renderStats();
+renderCal();
+</script>
+</body>
+</html>
